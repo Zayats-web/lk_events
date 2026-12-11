@@ -277,6 +277,7 @@ input:focus, select:focus, textarea:focus {
 }
 .table tr:last-child td { border-bottom: 0; }
 .table .muted, .muted { opacity: .55; }
+.table .where { max-width: 240px; word-break: break-word; }
 .actions { display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; }
 
 .demo {
