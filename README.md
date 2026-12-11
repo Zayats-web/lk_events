@@ -112,6 +112,7 @@ scripts/
   seed.py
   backup.py
   restore_check.py
+  show_db.py
   run_tests.py
 tests/             52 проверки
 docs/screenshots/  четыре экрана для защиты
@@ -138,6 +139,15 @@ CHECKLIST.md       отчёт по чек-листу и восьми теста�
 Связи: `sessions.user_id → users.id`, `registrations.user_id → users.id`, `registrations.activity_id → activities.id`, `registration_events.registration_id → registrations.id`.
 
 **Время.** В базе UTC без часового пояса, на экране — московское (`UTC+3`). Так SQLite не теряет пояс и сравнения дат остаются предсказуемыми.
+
+**Посмотреть базу.** Только чтение, без риска что-то изменить:
+
+```bat
+.venv\Scripts\python scripts\show_db.py
+.venv\Scripts\python scripts\show_db.py --table registrations --limit 20
+```
+
+Или открыть `lk_mvp.db` в DB Browser for SQLite в режиме Read Only. Excel для этого не подходит — он не понимает формат SQLite.
 
 ### Частый запрос и индекс
 
