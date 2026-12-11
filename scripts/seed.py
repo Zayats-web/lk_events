@@ -25,25 +25,35 @@ USERS = [
     ("olga@example.org", "admin12345", "Ольга Смирнова", "admin"),
 ]
 
-# (смещение в днях, час МСК, длительность, название, формат, мест, описание)
+# (смещение в днях, час МСК, длительность, название, формат, мест,
+#  ссылка или адрес, описание)
 ACTIVITIES = [
     (-3, 19, 90, "Нейросети в работе: разбор инструментов", "online", 100,
+     "https://example.org/live/neuro",
      "Практический разбор: где нейросети экономят время, а где мешают."),
     (1, 19, 90, "Excel и таблицы: сводные без боли", "online", 80,
+     "https://example.org/live/excel",
      "Собираем отчёт из выгрузки за пятнадцать минут."),
     (3, 18, 60, "Введение в Python: первая программа", "online", 120,
+     "https://example.org/live/python",
      "Переменные, условия, цикл — на живом примере."),
     (5, 20, 120, "Разбор резюме и портфолио", "offline", 20,
+     "Москва, ул. Примерная, 1",
      "Очная встреча в учебном центре, нужна регистрация."),
     (8, 19, 90, "SQL для аналитика: JOIN на практике", "online", 60,
+     "https://example.org/live/sql",
      "Три таблицы, один отчёт, разбор типичных ошибок."),
     (12, 19, 90, "Как устроен Git и зачем ветки", "online", 100,
+     "https://example.org/live/git",
      "Коммиты, ветки, pull request — без магии."),
     (18, 18, 120, "Мини-хакатон: собираем календарь", "offline", 30,
+     "Москва, ул. Примерная, 1",
      "Командная работа над учебным проектом."),
     (25, 19, 90, "Безопасность веб-приложений: основы", "online", 150,
+     "https://example.org/live/security",
      "Пароли, сессии, права доступа и типовые ошибки."),
     (-20, 19, 60, "Прошедший вебинар: вводный урок", "online", None,
+     "https://example.org/live/intro",
      "Оставлен в базе как история."),
 ]
 
@@ -77,7 +87,7 @@ def main() -> None:
 
         if db.scalar(select(Activity.id).limit(1)) is None:
             created: list[Activity] = []
-            for days, hour, duration, title, fmt, seats, description in ACTIVITIES:
+            for days, hour, duration, title, fmt, seats, room_url, description in ACTIVITIES:
                 activity = Activity(
                     title=title,
                     description=description,
@@ -85,6 +95,7 @@ def main() -> None:
                     duration_minutes=duration,
                     format=fmt,
                     seats=seats,
+                    room_url=room_url,
                     is_archived=False,
                 )
                 db.add(activity)
@@ -95,6 +106,22 @@ def main() -> None:
             print(f"Создано мероприятий: {len(created)}")
         else:
             print("Мероприятия уже есть, новые не добавляю.")
+
+        # Демо-данные, заведённые до правила «ссылка или адрес»: заполняем
+        # пустые места, чтобы старые мероприятия проходили проверку формы.
+        updated = 0
+        for _, _, _, title, _, _, room_url, _ in ACTIVITIES:
+            old = db.scalar(
+                select(Activity).where(
+                    Activity.title == title, Activity.room_url == ""
+                )
+            )
+            if old is not None:
+                old.room_url = room_url
+                updated += 1
+        if updated:
+            db.commit()
+            print(f"Заполнено ссылок/адресов: {updated}")
 
         # Анна записана на ближайшее будущее мероприятие — так на демо
         # сразу видно состояние «Вы записаны».

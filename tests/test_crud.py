@@ -18,7 +18,7 @@ def activity_payload(**overrides) -> dict:
         "duration_minutes": "60",
         "format": "online",
         "seats": "",
-        "room_url": "",
+        "room_url": "https://example.org/live/test",
     }
     payload.update(overrides)
     return payload

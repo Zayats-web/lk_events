@@ -21,7 +21,7 @@ def form(**overrides) -> dict:
         "duration_minutes": "60",
         "format": "online",
         "seats": "",
-        "room_url": "",
+        "room_url": "https://example.org/live/test",
     }
     payload.update(overrides)
     return payload
@@ -62,7 +62,7 @@ def test_bad_format_seats_and_url():
     )
     assert any("Формат" in error for error in errors)
     assert any("Мест" in error for error in errors)
-    assert any("Ссылка" in error for error in errors)
+    assert any("ссылк" in error.lower() for error in errors)
 
 
 def test_database_rejects_empty_title_directly():

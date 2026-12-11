@@ -6,11 +6,21 @@
 """
 from __future__ import annotations
 
+from datetime import timedelta
+
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from .db import SessionLocal
 from .models import Activity, Registration, RegistrationEvent, utcnow
+
+# Записаться можно ещё час после начала: опоздавшие тоже люди.
+REGISTRATION_GRACE = timedelta(minutes=60)
+
+
+def registration_open(activity: Activity, now=None) -> bool:
+    """Открыта ли запись: до старта и ещё час после него."""
+    return activity.starts_at + REGISTRATION_GRACE >= (now or utcnow())
 
 
 class RegistrationError(Exception):
@@ -56,7 +66,7 @@ def register(user_id: int, activity_id: int) -> int:
             activity = db.get(Activity, activity_id)
             if activity is None or activity.is_archived:
                 raise ActivityNotFound
-            if activity.starts_at <= utcnow():
+            if not registration_open(activity):
                 raise RegistrationClosed
 
             found = db.scalar(

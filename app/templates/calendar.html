@@ -51,7 +51,7 @@
                 <button class="btn tiny ghost" type="submit">Отменить</button>
               </form>
             </div>
-            {% elif a.starts_at > now %}
+            {% elif registration_open(a, now) %}
             <div class="event-actions">
               <form method="post" action="/activities/{{ a.id }}/register" class="inline">
                 <input type="hidden" name="csrf_token" value="{{ csrf }}">
@@ -92,6 +92,7 @@
       <h3>{{ a.title }}</h3>
       {% if a.description %}<p class="hint">{{ a.description }}</p>{% endif %}
       <p class="hint">Идёт {{ a.duration_minutes }} мин{% if a.seats %} · мест: {{ a.seats }}{% endif %}</p>
+      {% if a.room_url %}<p class="hint">Где: {% if a.room_url.startswith('http') %}<a href="{{ a.room_url }}" target="_blank" rel="noopener">{{ a.room_url }}</a>{% else %}{{ a.room_url }}{% endif %}</p>{% endif %}
       <div class="event-actions">
         {% if reg and reg.status == 'active' %}
         <span class="state ok">Вы записаны</span>
@@ -100,12 +101,14 @@
           <input type="hidden" name="month" value="{{ month }}">
           <button class="btn small ghost" type="submit">Отменить запись</button>
         </form>
-        {% else %}
+        {% elif registration_open(a, now) %}
         <form method="post" action="/activities/{{ a.id }}/register" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf }}">
           <input type="hidden" name="month" value="{{ month }}">
           <button class="btn small primary" type="submit">Записаться</button>
         </form>
+        {% else %}
+        <span class="state past">Запись закрыта</span>
         {% endif %}
         {% if user.role == 'admin' %}
         <a class="btn small ghost" href="/admin/activities/{{ a.id }}/edit">Изменить</a>

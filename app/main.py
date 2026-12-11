@@ -30,6 +30,7 @@ from .registration import (
     RegistrationNotFound,
     cancel as cancel_service,
     register as register_service,
+    registration_open,
 )
 from .security import (
     dummy_verify,
@@ -53,6 +54,7 @@ templates = Jinja2Templates(directory=ROOT / "app" / "templates")
 templates.env.filters["dt"] = lambda value, fmt="%d.%m.%Y %H:%M": as_msk(value).strftime(fmt)
 templates.env.globals["format_label"] = {"online": "Онлайн", "offline": "Офлайн"}.get
 templates.env.globals["WEEKDAYS"] = WEEKDAYS
+templates.env.globals["registration_open"] = registration_open
 
 NOTICES = {
     "registered": "Вы записаны на мероприятие.",
@@ -264,7 +266,9 @@ def calendar_page(request: Request, month: str = "", db: Session = Depends(get_d
         select(Activity)
         .where(
             Activity.is_archived.is_(False),
-            Activity.starts_at >= utcnow(),
+            # Час после начала запись ещё открыта — такие события тоже
+            # показываем в «Ближайших», иначе кнопку негде нажать.
+            Activity.starts_at >= utcnow() - timedelta(minutes=60),
         )
         .order_by(Activity.starts_at)
         .limit(8)

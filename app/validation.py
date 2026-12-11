@@ -8,7 +8,7 @@ from .models import MSK, utcnow
 TITLE_MIN, TITLE_MAX = 1, 120
 DESC_MAX = 2000
 DURATION_MIN, DURATION_MAX = 15, 480
-URL_MAX = 500
+LOCATION_MAX = 500
 
 
 def parse_activity_form(form) -> tuple[dict, list[str]]:
@@ -62,10 +62,12 @@ def parse_activity_form(form) -> tuple[dict, list[str]]:
             seats = None
 
     room_url = (form.get("room_url") or "").strip()
-    if len(room_url) > URL_MAX:
-        errors.append("Ссылка на комнату: не больше 500 символов.")
-    elif room_url and not room_url.startswith(("http://", "https://")):
-        errors.append("Ссылка на комнату должна начинаться с http:// или https://.")
+    if not room_url:
+        errors.append("Ссылка или адрес: поле обязательно.")
+    elif len(room_url) > LOCATION_MAX:
+        errors.append("Ссылка или адрес: не больше 500 символов.")
+    elif fmt == "online" and not room_url.startswith(("http://", "https://")):
+        errors.append("Для онлайн-формата нужна ссылка http:// или https://.")
 
     data = {
         "title": title,

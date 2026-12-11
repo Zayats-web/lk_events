@@ -19,6 +19,7 @@
         <th>Дата и время</th>
         <th>Название</th>
         <th>Формат</th>
+        <th>Где</th>
         <th>Мест</th>
         <th>Записей</th>
         <th>Состояние</th>
@@ -31,6 +32,7 @@
         <td>{{ a.starts_at|dt }}</td>
         <td>{{ a.title }}</td>
         <td>{{ format_label(a.format) }}</td>
+        <td class="where">{{ a.room_url or '—' }}</td>
         <td>{{ a.seats or '—' }}</td>
         <td>{{ counts.get(a.id, 0) }}</td>
         <td>

@@ -48,9 +48,12 @@
     </label>
   </div>
 
-  <label>Ссылка на комнату
-    <input name="room_url" maxlength="500" placeholder="https://..." value="{{ values.room_url }}">
+  <label>Ссылка или адрес
+    <input name="room_url" maxlength="500" required
+           placeholder="https://... или Москва, ул. Примерная, 1"
+           value="{{ values.room_url }}">
   </label>
+  <p class="hint">Для онлайн-формата нужна ссылка http:// или https://. Для офлайн — адрес текстом.</p>
 
   <div class="event-actions">
     <button class="btn primary" type="submit">{{ 'Сохранить' if is_edit else 'Создать' }}</button>
