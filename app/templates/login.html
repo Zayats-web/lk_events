@@ -18,10 +18,13 @@
     <button class="btn primary" type="submit">Войти</button>
   </form>
 
+  {% if demo_mode %}
   <div class="demo">
     <p class="hint"><strong>Демо-доступы</strong></p>
     <p class="hint">Участник: <code>anna@example.org</code> / <code>user12345</code></p>
     <p class="hint">Организатор: <code>olga@example.org</code> / <code>admin12345</code></p>
+    <p class="hint">Это учебные аккаунты с вымышленными данными. Выключаются через <code>DEMO_MODE=0</code>.</p>
   </div>
+  {% endif %}
 </section>
 {% endblock %}

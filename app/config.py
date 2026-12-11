@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     secret_key: str = "change-me"
     session_days: int = 7
     base_url: str = "http://localhost:8000"
+    # Показывать ли на форме входа демонстрационные доступы. Для локальной
+    # защиты удобно, для любой публикации — выключить (DEMO_MODE=0).
+    demo_mode: bool = True
 
     @property
     def allowed_origins(self) -> set[str]:

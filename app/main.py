@@ -22,7 +22,7 @@ from .calendar_view import (
     parse_month,
     prev_next,
 )
-from .config import ROOT
+from .config import ROOT, settings
 from .db import get_db, init_db
 from .models import MSK, Activity, Registration, User, as_msk, utcnow
 from .registration import (
@@ -159,7 +159,12 @@ def root(request: Request, db: Session = Depends(get_db)):
 def login_page(request: Request, next: str = "", db: Session = Depends(get_db)):
     if auth.current_user(request, db) is not None:
         return RedirectResponse("/calendar", status_code=303)
-    return render(request, "login.html", next=safe_next(next))
+    return render(
+        request,
+        "login.html",
+        next=safe_next(next),
+        demo_mode=settings.demo_mode,
+    )
 
 
 @app.post("/login")
@@ -182,6 +187,7 @@ async def login_submit(request: Request, db: Session = Depends(get_db)):
             error="Слишком много попыток. Подождите пять минут.",
             next=nxt,
             email=email,
+            demo_mode=settings.demo_mode,
         )
 
     user = db.scalar(select(User).where(User.email == email))
@@ -199,6 +205,7 @@ async def login_submit(request: Request, db: Session = Depends(get_db)):
             error="Неверный email или пароль.",
             next=nxt,
             email=email,
+            demo_mode=settings.demo_mode,
         )
 
     response = RedirectResponse(nxt, status_code=303)

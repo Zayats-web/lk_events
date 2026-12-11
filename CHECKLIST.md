@@ -141,7 +141,7 @@ COMMIT
 Фактический результат:
 
 ```
-36 passed, 1 warning in 5.03s
+36 passed, 1 warning in 8.13s
 ```
 
 Предупреждение — служебное, от Starlette TestClient, на работу не влияет.
@@ -268,6 +268,7 @@ PASS: число строк и данные совпали по всем таб�
 | CSRF и Origin | токен в каждой форме + `Sec-Fetch-Site`/`Origin` | `tests/test_auth.py` |
 | Лимит входа | 5 попыток / 5 минут, ответ 429 | `test_login_rate_limit` |
 | XSS | автоэкранирование Jinja, без `|safe` | ручная проверка `<script>` |
+| Демо-подсказки | вымышленные аккаунты, скрываются `DEMO_MODE=0` | `login.html` |
 
 ---
 
