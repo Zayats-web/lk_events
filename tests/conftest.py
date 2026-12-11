@@ -79,15 +79,20 @@ def make_activity():
     def _make(
         title: str = "Тестовое мероприятие",
         days: int = 3,
+        minutes_ago: int | None = None,
         duration_minutes: int = 60,
         seats: int | None = None,
         is_archived: bool = False,
     ) -> Activity:
+        if minutes_ago is None:
+            starts_at = utcnow() + timedelta(days=days)
+        else:
+            starts_at = utcnow() - timedelta(minutes=minutes_ago)
         with SessionLocal() as db:
             activity = Activity(
                 title=title,
                 description="",
-                starts_at=utcnow() + timedelta(days=days),
+                starts_at=starts_at,
                 duration_minutes=duration_minutes,
                 format="online",
                 seats=seats,
