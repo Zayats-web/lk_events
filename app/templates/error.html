@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Ошибка {{ code }} — ЛК активностей{% endblock %}
+{% block content %}
+<section class="card error-card">
+  <p class="eyebrow">Ошибка {{ code }}</p>
+  <h1>{{ message }}</h1>
+  <p class="hint">
+    {% if code == 401 %}Вы не вошли или сессия истекла. Войдите заново.
+    {% elif code == 403 %}У вашей роли нет доступа к этому действию.
+    {% elif code == 404 %}Такой страницы или записи нет.
+    {% else %}Что-то пошло не так.{% endif %}
+  </p>
+  <div class="event-actions">
+    {% if user %}<a class="btn primary" href="/calendar">В календарь</a>{% endif %}
+    <a class="btn ghost" href="/login">На страницу входа</a>
+  </div>
+</section>
+{% endblock %}

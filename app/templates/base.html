@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ЛК активностей{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">ЛК активностей</a>
+    {% if user %}
+    <nav class="nav">
+      <a href="/calendar">Календарь</a>
+      {% if user.role == 'admin' %}
+      <a href="/admin/activities">Мероприятия</a>
+      <a href="/admin/registrations">Записи</a>
+      {% endif %}
+    </nav>
+    <div class="who">
+      <span class="who-name">{{ user.name }}</span>
+      <span class="role">{{ 'организатор' if user.role == 'admin' else 'участник' }}</span>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn small ghost" type="submit">Выйти</button>
+      </form>
+    </div>
+    {% endif %}
+  </header>
+
+  <main class="wrap">
+    {% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="foot">
+    Учебный проект по вайб-кодингу. Все люди и мероприятия вымышленные.
+  </footer>
+</body>
+</html>

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Календарь — ЛК активностей{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Календарь мероприятий</h1>
+    <p class="hint">Время указано по Москве. Запись и отмена работают прямо в календаре.</p>
+  </div>
+  {% if user.role == 'admin' %}
+  <a class="btn primary" href="/admin/activities/new">Создать мероприятие</a>
+  {% endif %}
+</div>
+
+<div class="cal-head">
+  <a class="btn small" href="/calendar?month={{ prev_month }}" aria-label="Предыдущий месяц">&larr;</a>
+  <h2 class="cal-title">{{ month_title }}</h2>
+  <a class="btn small" href="/calendar?month={{ next_month }}" aria-label="Следующий месяц">&rarr;</a>
+  <a class="btn small ghost" href="/calendar">Сегодня</a>
+</div>
+
+<div class="cal-scroll">
+  <table class="cal">
+    <thead>
+      <tr>
+        {% for day in WEEKDAYS %}<th>{{ day }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for week in weeks %}
+      <tr>
+        {% for cell in week %}
+        {% if cell is none %}
+        <td class="cal-empty"></td>
+        {% else %}
+        <td class="cal-day{% if cell.is_today %} is-today{% endif %}">
+          <div class="cal-num">{{ cell.day }}</div>
+          {% for a in cell.events %}
+          {% set reg = regs.get(a.id) %}
+          <article class="event">
+            <div class="event-top">
+              <span class="time">{{ a.starts_at|dt('%H:%M') }}</span>
+              <span class="badge">{{ format_label(a.format) }}</span>
+            </div>
+            <div class="event-title">{{ a.title }}</div>
+            {% if reg and reg.status == 'active' %}
+            <div class="event-actions">
+              <span class="state ok">Вы записаны</span>
+              <form method="post" action="/registrations/{{ reg.id }}/cancel" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <input type="hidden" name="month" value="{{ month }}">
+                <button class="btn tiny ghost" type="submit">Отменить</button>
+              </form>
+            </div>
+            {% elif a.starts_at > now %}
+            <div class="event-actions">
+              <form method="post" action="/activities/{{ a.id }}/register" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <input type="hidden" name="month" value="{{ month }}">
+                <button class="btn tiny primary" type="submit">Записаться</button>
+              </form>
+            </div>
+            {% else %}
+            <span class="state past">Прошло</span>
+            {% endif %}
+            {% if user.role == 'admin' %}
+            <a class="tiny-link" href="/admin/activities/{{ a.id }}/edit">Изменить</a>
+            {% endif %}
+          </article>
+          {% endfor %}
+        </td>
+        {% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<section class="upcoming">
+  <h2>Ближайшие мероприятия</h2>
+  {% if not upcoming %}
+  <p class="hint">Пока ничего не запланировано. Организатор может добавить мероприятие.</p>
+  {% else %}
+  <div class="cards">
+    {% for a in upcoming %}
+    {% set reg = regs.get(a.id) %}
+    <article class="card event-card">
+      <div class="event-top">
+        <span class="time">{{ a.starts_at|dt }}</span>
+        <span class="badge">{{ format_label(a.format) }}</span>
+      </div>
+      <h3>{{ a.title }}</h3>
+      {% if a.description %}<p class="hint">{{ a.description }}</p>{% endif %}
+      <p class="hint">Идёт {{ a.duration_minutes }} мин{% if a.seats %} · мест: {{ a.seats }}{% endif %}</p>
+      <div class="event-actions">
+        {% if reg and reg.status == 'active' %}
+        <span class="state ok">Вы записаны</span>
+        <form method="post" action="/registrations/{{ reg.id }}/cancel" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <input type="hidden" name="month" value="{{ month }}">
+          <button class="btn small ghost" type="submit">Отменить запись</button>
+        </form>
+        {% else %}
+        <form method="post" action="/activities/{{ a.id }}/register" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <input type="hidden" name="month" value="{{ month }}">
+          <button class="btn small primary" type="submit">Записаться</button>
+        </form>
+        {% endif %}
+        {% if user.role == 'admin' %}
+        <a class="btn small ghost" href="/admin/activities/{{ a.id }}/edit">Изменить</a>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

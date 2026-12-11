@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Изменить' if is_edit else 'Создать' }} мероприятие — ЛК активностей{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ 'Изменить мероприятие' if is_edit else 'Новое мероприятие' }}</h1>
+    <p class="hint">Дата и время вводятся по Москве. Название — от 1 до 120 символов.</p>
+  </div>
+  <a class="btn ghost" href="/admin/activities">К списку</a>
+</div>
+
+{% if errors %}
+<div class="error-box">
+  <strong>Проверьте поля:</strong>
+  <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form method="post" action="{{ action }}" class="card stack form">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+
+  <label>Название
+    <input name="title" maxlength="120" required value="{{ values.title }}">
+  </label>
+
+  <label>Описание
+    <textarea name="description" rows="4" maxlength="2000">{{ values.description }}</textarea>
+  </label>
+
+  <div class="row">
+    <label>Дата и время (МСК)
+      <input type="datetime-local" name="starts_at" required value="{{ values.starts_at }}">
+    </label>
+    <label>Длительность, минут
+      <input type="number" name="duration_minutes" min="15" max="480" required value="{{ values.duration_minutes }}">
+    </label>
+  </div>
+
+  <div class="row">
+    <label>Формат
+      <select name="format">
+        <option value="online" {% if values.format == 'online' %}selected{% endif %}>Онлайн</option>
+        <option value="offline" {% if values.format == 'offline' %}selected{% endif %}>Офлайн</option>
+      </select>
+    </label>
+    <label>Мест (пусто — без ограничения)
+      <input type="number" name="seats" min="1" value="{{ values.seats }}">
+    </label>
+  </div>
+
+  <label>Ссылка на комнату
+    <input name="room_url" maxlength="500" placeholder="https://..." value="{{ values.room_url }}">
+  </label>
+
+  <div class="event-actions">
+    <button class="btn primary" type="submit">{{ 'Сохранить' if is_edit else 'Создать' }}</button>
+    <a class="btn ghost" href="/admin/activities">Отмена</a>
+  </div>
+</form>
+{% endblock %}

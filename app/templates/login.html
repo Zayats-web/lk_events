@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Вход — ЛК активностей{% endblock %}
+{% block content %}
+<section class="card login">
+  <h1>Вход в кабинет</h1>
+  <p class="hint">Одна форма для участника и организатора. Роль определяется по аккаунту.</p>
+
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <form method="post" action="/login" class="stack">
+    <input type="hidden" name="next" value="{{ next or '' }}">
+    <label>Email
+      <input name="email" type="email" autocomplete="username" required autofocus value="{{ email or '' }}">
+    </label>
+    <label>Пароль
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn primary" type="submit">Войти</button>
+  </form>
+
+  <div class="demo">
+    <p class="hint"><strong>Демо-доступы</strong></p>
+    <p class="hint">Участник: <code>anna@example.org</code> / <code>user12345</code></p>
+    <p class="hint">Организатор: <code>olga@example.org</code> / <code>admin12345</code></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Записи — админка{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Все записи</h1>
+    <p class="hint">Видно только организатору. Участник видит свои записи в календаре.</p>
+  </div>
+</div>
+
+{% if not rows %}
+<p class="hint">Записей пока нет.</p>
+{% else %}
+<div class="table-scroll">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Кто</th>
+        <th>Мероприятие</th>
+        <th>Когда</th>
+        <th>Статус</th>
+        <th>Действие</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for reg, name, email, title, starts_at in rows %}
+      <tr class="{% if reg.status != 'active' %}muted{% endif %}">
+        <td>{{ name }}<br><span class="hint">{{ email }}</span></td>
+        <td>{{ title }}</td>
+        <td>{{ starts_at|dt }}</td>
+        <td>
+          {% if reg.status == 'active' %}<span class="state ok">записан</span>
+          {% else %}<span class="state past">отменена</span>{% endif %}
+        </td>
+        <td>
+          {% if reg.status == 'active' %}
+          <form method="post" action="/registrations/{{ reg.id }}/cancel" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <input type="hidden" name="back" value="admin">
+            <button class="btn tiny ghost" type="submit">Отменить</button>
+          </form>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
