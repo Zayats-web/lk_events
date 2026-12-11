@@ -31,7 +31,13 @@ from .registration import (
     cancel as cancel_service,
     register as register_service,
 )
-from .security import dummy_verify, same_origin, too_many_attempts, verify_password
+from .security import (
+    dummy_verify,
+    rate_limited,
+    record_failure,
+    same_origin,
+    verify_password,
+)
 from .validation import parse_activity_form
 
 
@@ -179,7 +185,7 @@ async def login_submit(request: Request, db: Session = Depends(get_db)):
     nxt = safe_next(str(form.get("next") or ""))
 
     ip = request.client.host if request.client else "unknown"
-    if too_many_attempts(f"login:{ip}:{email}", limit=5, window=300):
+    if rate_limited(f"login:{ip}:{email}", limit=5, window=300):
         return render(
             request,
             "login.html",
@@ -198,10 +204,11 @@ async def login_submit(request: Request, db: Session = Depends(get_db)):
         ok = verify_password(password, user.password_hash)
 
     if not ok:
+        record_failure(f"login:{ip}:{email}")
         return render(
             request,
             "login.html",
-            status_code=403,
+            status_code=401,
             error="Неверный email или пароль.",
             next=nxt,
             email=email,

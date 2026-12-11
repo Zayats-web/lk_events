@@ -16,7 +16,7 @@ def test_wrong_password_does_not_create_session(client, make_user):
         follow_redirects=False,
     )
 
-    assert response.status_code == 403
+    assert response.status_code == 401
     with SessionLocal() as db:
         assert db.scalar(select(UserSession)) is None
 
@@ -81,7 +81,7 @@ def test_login_rate_limit(client, make_user):
             data={"email": "user@example.org", "password": "wrong-password"},
             follow_redirects=False,
         )
-        assert response.status_code == 403
+        assert response.status_code == 401
 
     response = client.post(
         "/login",
@@ -89,6 +89,19 @@ def test_login_rate_limit(client, make_user):
         follow_redirects=False,
     )
     assert response.status_code == 429
+
+
+def test_successful_logins_do_not_consume_the_limit(client, make_user):
+    """Регрессия: раньше любой вход считался попыткой, и шестой блокировался."""
+    make_user(email="user@example.org", password="password123")
+
+    for _ in range(6):
+        response = client.post(
+            "/login",
+            data={"email": "user@example.org", "password": "password123"},
+            follow_redirects=False,
+        )
+        assert response.status_code == 303
 
 
 def test_change_without_csrf_is_rejected(client, make_user, make_activity, login):

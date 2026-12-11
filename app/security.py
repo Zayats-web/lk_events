@@ -63,19 +63,24 @@ def csrf_ok(form_token: str, expected: str) -> bool:
 _attempts: dict[str, list[float]] = defaultdict(list)
 
 
-def too_many_attempts(key: str, limit: int = 5, window: int = 300) -> bool:
-    """Лимит попыток в памяти процесса. Для локального MVP этого достаточно."""
+def rate_limited(key: str, limit: int = 5, window: int = 300) -> bool:
+    """Пора ли блокировать. Считаем только неудачные попытки."""
     now = time.time()
     hits = [t for t in _attempts[key] if now - t < window]
     _attempts[key] = hits
-    if len(hits) >= limit:
-        return True
+    return len(hits) >= limit
+
+
+def record_failure(key: str, window: int = 300) -> None:
+    """Записать неудачную попытку. Успешный вход сюда не попадает."""
+    now = time.time()
+    hits = [t for t in _attempts[key] if now - t < window]
     hits.append(now)
+    _attempts[key] = hits
     if len(_attempts) > 10_000:
         for k, values in list(_attempts.items()):
             if not values or now - values[-1] > 86400:
                 _attempts.pop(k, None)
-    return False
 
 
 def reset_attempts() -> None:
