@@ -46,14 +46,22 @@ def token_hash(token: str) -> str:
 
 
 def same_origin(request) -> bool:
-    """Запрос с чужой страницы не должен менять данные."""
+    """Запрос с чужой страницы не должен менять данные.
+
+    Свой origin узнаём ещё и по заголовку Host: приложение может быть
+    запущено не на 8000-м порту, и зашитый список адресов тогда ложно
+    отбивал бы собственные формы.
+    """
     site = request.headers.get("sec-fetch-site", "")
     if site and site not in ("same-origin", "none"):
         return False
     origin = (request.headers.get("origin") or "").rstrip("/")
-    if origin and origin not in settings.allowed_origins:
-        return False
-    return True
+    if not origin:
+        return True
+    if origin in settings.allowed_origins:
+        return True
+    host = (request.headers.get("host") or "").lower().rstrip("/")
+    return bool(host) and origin in (f"http://{host}", f"https://{host}")
 
 
 def csrf_ok(form_token: str, expected: str) -> bool:

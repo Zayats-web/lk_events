@@ -109,6 +109,7 @@ scripts/
   restore_check.py
   run_tests.py
 tests/             37 проверок
+docs/screenshots/  четыре экрана для защиты
 PROMPTS.md         два содержательных промпта
 CHECKLIST.md       отчёт по чек-листу и восьми тестам
 ```
